@@ -102,8 +102,8 @@ public class MainActivity extends Activity {
         LinearLayout box = column();
         box.setPadding(dp(24), dp(32), dp(24), dp(24));
         box.addView(label("Conecta con tu PC", 24, Color.WHITE));
-        TextView help = label("1. Abre ClaudeRemoto.exe en el PC.\n2. Conecta el móvil a la misma red wifi.\n"
-                + "3. Escanea el QR que aparece en el PC.", 16, 0xFFCCCCCC);
+        TextView help = label("1. Abre ClaudeRemoto.exe en el PC.\n2. Escanea el QR que aparece en el PC.\n\n"
+                + "Funciona con wifi y con datos móviles.", 16, 0xFFCCCCCC);
         help.setPadding(0, dp(12), 0, dp(20));
         box.addView(help);
         box.addView(button("Escanear QR", v -> new IntentIntegrator(this)
@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
         TextView or = label("O escribe los datos a mano:", 14, 0xFFAAAAAA);
         or.setPadding(0, dp(28), 0, dp(4));
         box.addView(or);
-        EditText host = field("Dirección, p. ej. 192.168.1.20:8765", InputType.TYPE_TEXT_VARIATION_URI);
+        EditText host = field("Dirección (opcional)", InputType.TYPE_TEXT_VARIATION_URI);
         EditText code = field("Código", InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         box.addView(host);
         box.addView(code);
@@ -445,7 +445,7 @@ public class MainActivity extends Activity {
         if (e instanceof javax.net.ssl.SSLException) {
             return "No es el PC emparejado, o su código cambió. Vuelve a escanear el QR.";
         }
-        return "Sin conexión con el PC. ¿Está abierto ClaudeRemoto y en la misma red?";
+        return "Sin conexión con el PC. ¿Está encendido, con internet y con ClaudeRemoto abierto?";
     }
 
     private void showStatus(String s) {

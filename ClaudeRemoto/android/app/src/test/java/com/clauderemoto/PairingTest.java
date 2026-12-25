@@ -21,9 +21,14 @@ public class PairingTest {
     }
 
     @Test
+    public void addressIsOptional() {
+        assertTrue(Pairing.fromUri("clauderemoto:/" + CODE).hosts.isEmpty());
+        assertTrue(Pairing.fromUri(Pairing.of("", CODE).toUri()).hosts.isEmpty());
+    }
+
+    @Test
     public void rejectsBadData() {
-        for (String s : new String[]{"https://x/" + CODE, "clauderemoto:1.2.3.4/ABC", "clauderemoto:/" + CODE,
-                "clauderemoto:a@b/" + CODE}) {
+        for (String s : new String[]{"https://x/" + CODE, "clauderemoto:1.2.3.4/ABC", "clauderemoto:a@b/" + CODE}) {
             assertThrows(s, IllegalArgumentException.class, () -> Pairing.fromUri(s));
         }
     }

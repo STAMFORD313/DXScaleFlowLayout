@@ -22,6 +22,9 @@ func main() {
 	worker := flag.Uint("worker", 0, "uso interno")
 	port := flag.Int("puerto", 8765, "puerto en el que escuchar")
 	reset := flag.Bool("nuevo-codigo", false, "invalida el código anterior y crea uno nuevo")
+	wifiOnly := flag.Bool("solo-wifi", false, "no permitir el acceso por internet")
+	cfExe := flag.String("cloudflared", "", "usar este cloudflared.exe en vez de descargarlo")
+	directory := flag.String("ntfy", "https://ntfy.sh", "servidor ntfy donde publicar la dirección del túnel")
 	flag.Parse()
 	if *worker != 0 {
 		runWorker(uint32(*worker))
@@ -40,15 +43,13 @@ func main() {
 	hosts := localAddrs(*port)
 	fmt.Println("ClaudeRemoto en marcha. Deja esta ventana abierta.")
 	fmt.Println()
-	if qr, err := qrcode.New("clauderemoto:"+strings.Join(hosts, ",")+"/"+id.code, qrcode.Low); err == nil && len(hosts) > 0 {
+	if qr, err := qrcode.New("clauderemoto:"+strings.Join(hosts, ",")+"/"+id.code, qrcode.Low); err == nil {
 		fmt.Println(qr.ToSmallString(false))
 	}
-	if len(hosts) == 0 {
-		fmt.Println("No encuentro la dirección de red de este PC. Conéctalo a la red y vuelve a abrir")
-		fmt.Println("ClaudeRemoto, o mira la dirección IPv4 con ipconfig y escríbela en la app.")
-	}
 	fmt.Println("Escanea el QR desde la app, o escribe estos datos a mano:")
-	fmt.Println("  Dirección:", strings.Join(hosts, "  o  "))
+	if len(hosts) > 0 {
+		fmt.Println("  Dirección (opcional):", strings.Join(hosts, "  o  "))
+	}
 	fmt.Println("  Código:   ", groupCode(id.code))
 	fmt.Println()
 	fmt.Println("Quien tenga este código puede manejar tu Claude Code: no lo compartas.")
@@ -62,8 +63,12 @@ func main() {
 		}
 	}
 
+	handler := newHandler(id.token)
+	if !*wifiOnly {
+		go newTunnel(id.token, *cfExe, *directory).run(handler)
+	}
 	srv := &http.Server{
-		Handler:           newHandler(id.token),
+		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       20 * time.Second,
 		IdleTimeout:       90 * time.Second,

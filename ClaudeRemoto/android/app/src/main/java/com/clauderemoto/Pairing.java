@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Datos para llegar al PC: direcciones y código (huella del certificado + clave). */
+/**
+ * Datos para llegar al PC: direcciones en la red local (puede no haber) y código
+ * (huella del certificado + clave).
+ */
 final class Pairing {
     static final int DEFAULT_PORT = 8765;
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -39,7 +42,6 @@ final class Pairing {
             }
             hosts.add(h.contains(":") ? h : h + ":" + DEFAULT_PORT);
         }
-        if (hosts.isEmpty()) throw new IllegalArgumentException("Falta la dirección del PC");
         return new Pairing(hosts, c);
     }
 

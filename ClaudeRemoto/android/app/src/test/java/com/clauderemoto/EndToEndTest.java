@@ -23,7 +23,19 @@ public class EndToEndTest {
         String uri = System.getenv("CLAUDEREMOTO_E2E");
         Assume.assumeNotNull(uri);
         Pairing p = Pairing.fromUri(uri);
-        RemoteClient c = new RemoteClient(p);
+        // CLAUDEREMOTO_E2E_RELAY=url del ntfy simulado,url del túnel simulado
+        String relay = System.getenv("CLAUDEREMOTO_E2E_RELAY");
+        RemoteClient c = relay == null ? new RemoteClient(p) : new RemoteClient(Pairing.of("", p.code)) {
+            @Override
+            String directory() {
+                return relay.split(",")[0];
+            }
+
+            @Override
+            String tunnelBase(String host) {
+                return relay.split(",")[1];
+            }
+        };
         List<RemoteClient.Session> all = c.sessions();
         assertEquals(1, all.size());
         long id = all.get(0).id;
@@ -52,6 +64,10 @@ public class EndToEndTest {
         assertEquals(401, e.status);
         Pairing badCert = Pairing.of(p.hosts.get(0), (first == 'A' ? 'B' : 'A') + code.substring(1));
         assertThrows(javax.net.ssl.SSLException.class, () -> new RemoteClient(badCert).sessions());
+
+        long t = System.nanoTime();
+        assertNull(c.screen(id, c.screen(id, "").rev)); // sin novedades: espera y avisa
+        assertTrue(System.nanoTime() - t > 15e9);
 
         c.sendKey(id, "ctrl-c"); // cierra el programa simulado
         Thread.sleep(1500);

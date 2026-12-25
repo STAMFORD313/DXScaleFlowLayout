@@ -10,8 +10,6 @@ import (
 	"time"
 )
 
-const maxBody = 256 << 10
-
 func newHandler(token string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /sesiones", func(w http.ResponseWriter, r *http.Request) {
@@ -88,10 +86,4 @@ func pidOf(w http.ResponseWriter, r *http.Request) (uint32, bool) {
 		return 0, false
 	}
 	return uint32(n), true
-}
-
-func reply(w http.ResponseWriter, code int, v any) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(code)
-	json.NewEncoder(w).Encode(v)
 }
