@@ -1,0 +1,41 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.clauderemoto"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.clauderemoto"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            // Crea tu propia clave con keytool; sin ella la APK sale sin firmar.
+            def ks = System.getenv("CLAUDEREMOTO_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("CLAUDEREMOTO_KEYSTORE_PASS")
+                keyAlias "clauderemoto"
+                keyPassword System.getenv("CLAUDEREMOTO_KEYSTORE_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv("CLAUDEREMOTO_KEYSTORE")) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.journeyapps:zxing-android-embedded:4.3.0"
+    implementation "androidx.core:core:1.13.1" // la necesita el escáner, que no la declara
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.json:json:20240303"
+}
